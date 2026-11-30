@@ -71,3 +71,128 @@ input:focus-visible {
   outline: 3px solid var(--violet-dark);
   outline-offset: 2px;
 }
+
+.achievement-toast {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 1200;
+  display: flex;
+  width: min(32rem, calc(100vw - 2rem));
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 2.75rem 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid #e8c85e;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #fffdf6, #fff2c6);
+  box-shadow: 0 12px 32px rgba(67, 45, 80, 0.22);
+  color: #563273;
+  transform: translateX(-50%);
+  animation: achievement-toast-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.achievement-toast.major {
+  border-width: 2px;
+}
+
+.toast-icon {
+  z-index: 1;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(125, 88, 23, 0.16);
+  font-size: 1.6rem;
+}
+
+.toast-copy {
+  z-index: 1;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.toast-copy strong {
+  font-size: 0.95rem;
+}
+
+.toast-copy span {
+  font-size: 0.84rem;
+}
+
+.toast-close {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  background: transparent;
+  color: #65487b;
+  font-size: 1.4rem;
+}
+
+.toast-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -0.75rem;
+  width: 0.45rem;
+  height: 0.7rem;
+  border-radius: 0.1rem;
+  background: var(--pink-main);
+  animation: confetti-fall 1.9s ease-out both;
+}
+
+.confetti-piece:nth-child(3n) {
+  background: #f3c64e;
+}
+
+.confetti-piece:nth-child(3n + 1) {
+  background: #9c7bc8;
+}
+
+.confetti-piece:nth-child(3n + 2) {
+  background: #ed8fb2;
+}
+
+.confetti-piece:nth-child(even) {
+  width: 0.3rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+@keyframes achievement-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -1.25rem) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes confetti-fall {
+  to {
+    opacity: 0;
+    transform: translateY(7rem) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-toast,
+  .confetti-piece {
+    animation-duration: 0.01ms;
+  }
+}

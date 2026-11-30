@@ -184,6 +184,17 @@
   color: var(--white);
 }
 
+.achievement-btn {
+  border-color: #e6c45e;
+  background-color: #fff3c4;
+  color: #765314;
+}
+
+.achievement-btn:hover {
+  background-color: #f3d982;
+  color: #63420e;
+}
+
 .revenue-badge {
   background-color: #e8f5e9;
   color: #2e7d32;
@@ -270,6 +281,29 @@
   position: relative;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   -webkit-overflow-scrolling: touch;
+}
+
+.achievements-modal {
+  max-width: 58rem;
+  padding: 1.25rem;
+}
+
+.achievements-modal .cart-close-btn {
+  top: 0.625rem;
+  right: 0.625rem;
+}
+
+.achievements-error,
+.achievements-loading {
+  clear: both;
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.achievements-error {
+  color: #b3261e;
 }
 
 .cart-close-btn {
@@ -401,6 +435,10 @@
   .cart-modal {
     padding: 1.5rem;
     max-height: 90%;
+  }
+
+  .achievements-modal {
+    padding: 1.25rem;
   }
 }
 

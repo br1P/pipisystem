@@ -69,6 +69,7 @@ export class Checkout {
   }
 
   processSale() {
+    if (this.isProcessing) return;
     this.isProcessing = true;
     this.errorMessage = '';
 

@@ -16,6 +16,9 @@
       <button class="nav-btn sales-history-btn desktop-only" (click)="toggleSalesHistory()">
         📊 Historial
       </button>
+      <button class="nav-btn sales-history-btn achievement-btn desktop-only" (click)="toggleAchievements()">
+        🏆 Logros
+      </button>
       <span class="nav-btn revenue-badge desktop-only">
         💰 ${{ dailyRevenue }}
       </span>
@@ -40,6 +43,10 @@
 
       <button class="nav-btn sales-history-btn menu-item" (click)="toggleSalesHistory(); closeMenu()">
         📊 Historial
+      </button>
+
+      <button class="nav-btn sales-history-btn menu-item" (click)="toggleAchievements(); closeMenu()">
+        🏆 Logros
       </button>
 
       <button class="nav-btn edit-mode-btn menu-item" (click)="toggleEditMode(); closeMenu()">
@@ -73,6 +80,47 @@
       <button class="cart-close-btn" (click)="closeSalesHistory()" aria-label="Cerrar historial">×</button>
       <app-sales-history></app-sales-history>
     </div>
+  </div>
+
+  <div class="cart-modal-overlay achievements-overlay" *ngIf="showAchievements" (click)="toggleAchievements()">
+    <div class="cart-modal achievements-modal" (click)="$event.stopPropagation()">
+      <button class="cart-close-btn" (click)="toggleAchievements()" aria-label="Cerrar logros">×</button>
+      <app-achievements-panel
+        *ngIf="gamificationSummary; else achievementsUnavailable"
+        [summary]="gamificationSummary"
+      ></app-achievements-panel>
+      <ng-template #achievementsUnavailable>
+        <p class="achievements-error" *ngIf="gamificationError; else achievementsLoading">
+          {{ gamificationError }}
+        </p>
+        <ng-template #achievementsLoading>
+          <p class="achievements-loading">Cargando tus logros…</p>
+        </ng-template>
+      </ng-template>
+    </div>
+  </div>
+
+  <div
+    class="achievement-toast"
+    *ngIf="achievementNotification as notification"
+    [class.major]="notification.isMajor"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="toast-confetti" *ngIf="notification.isMajor" aria-hidden="true">
+      <span
+        class="confetti-piece"
+        *ngFor="let piece of confettiPieces; let i = index"
+        [style.left]="(i * 37) % 100 + '%'"
+        [style.animation-delay]="(i % 7) * 0.1 + 's'"
+      ></span>
+    </div>
+    <span class="toast-icon">{{ notification.achievement.icon }}</span>
+    <div class="toast-copy">
+      <strong>{{ notification.isMajor ? '¡Logro desbloqueado!' : '¡Vas genial!' }}</strong>
+      <span>{{ notification.message }}</span>
+    </div>
+    <button class="toast-close" (click)="achievementNotification = null" aria-label="Cerrar notificación">×</button>
   </div>
 
   <!-- Floating Cart Button -->

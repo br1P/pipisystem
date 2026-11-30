@@ -44,6 +44,19 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Database setup
+
+For a new Supabase database, run `sql/setup_database.sql` first, then run
+`sql/migrations/001_gamification.sql` in the Supabase SQL Editor. Apply the migration to
+existing databases as well. It adds sale status and idempotency fields, achievement
+definitions and award history, and the RPCs used by the app. It does not rewrite sales or
+adjust stock; existing sales are treated as completed and their achievements are backfilled.
+
+The current POS has no user accounts, so achievements are shared across the business. Daily
+metrics use the `America/Argentina/Buenos_Aires` calendar day. Sales with status `canceled`
+are excluded from progress; the application does not currently expose a sale-cancellation
+workflow.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

@@ -1,0 +1,140 @@
+<div class="achievements-panel">
+  <header class="achievements-header">
+    <div>
+      <p class="eyebrow">TU NEGOCIO, EN ASCENSO</p>
+      <h2>Logros y títulos</h2>
+      <p class="date-label">{{ formatDate(summary.date) }}</p>
+    </div>
+    <div class="level-badge" aria-label="Títulos permanentes obtenidos">
+      <span>{{ unlockedTitleCount() }}</span>
+      <small>títulos</small>
+    </div>
+  </header>
+
+  <section class="metrics-grid" aria-label="Resumen de hoy">
+    <article class="metric-card">
+      <span class="metric-icon">🛍️</span>
+      <div>
+        <strong>{{ summary.metrics.sales }}</strong>
+        <span>ventas hoy</span>
+      </div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon">💰</span>
+      <div>
+        <strong>{{ formatMetric('revenue', summary.metrics.revenue) }}</strong>
+        <span>facturado hoy</span>
+      </div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon">📦</span>
+      <div>
+        <strong>{{ summary.metrics.units }}</strong>
+        <span>unidades hoy</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="achievement-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">NUEVOS DESAFÍOS CADA DÍA</p>
+        <h3>Objetivos diarios</h3>
+      </div>
+      <span class="section-count">{{ unlockedDailyCount() }}/{{ summary.dailyGoals.length }}</span>
+    </div>
+    <div class="daily-grid">
+      <article
+        class="achievement-card"
+        *ngFor="let goal of summary.dailyGoals"
+        [class.unlocked]="isUnlocked(goal)"
+      >
+        <div class="achievement-card-top">
+          <span class="achievement-icon">{{ goal.icon }}</span>
+          <span class="achievement-status" *ngIf="isUnlocked(goal)">¡Logrado!</span>
+          <span class="achievement-status pending" *ngIf="!isUnlocked(goal)">En progreso</span>
+        </div>
+        <h4>{{ goal.title }}</h4>
+        <p>{{ goal.description }}</p>
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-label]="'Progreso: ' + goal.title"
+          [attr.aria-valuenow]="progressPercent(goal)"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <span [style.width.%]="progressPercent(goal)"></span>
+        </div>
+        <div class="progress-label">
+          <span>{{ formatMetric(goal.metric, goal.progress) }}</span>
+          <span>{{ formatMetric(goal.metric, goal.target) }}</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="achievement-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">TU TRAYECTORIA</p>
+        <h3>Títulos permanentes</h3>
+      </div>
+      <span class="section-count">{{ unlockedTitleCount() }}/{{ summary.titles.length }}</span>
+    </div>
+    <div class="titles-grid">
+      <article
+        class="title-card"
+        *ngFor="let title of summary.titles"
+        [class.unlocked]="isUnlocked(title)"
+      >
+        <span class="title-icon">{{ title.icon }}</span>
+        <div class="title-copy">
+          <h4>{{ title.title }}</h4>
+          <p>{{ title.description }}</p>
+          <div
+            class="progress-track"
+            role="progressbar"
+            [attr.aria-label]="'Progreso: ' + title.title"
+            [attr.aria-valuenow]="progressPercent(title)"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span [style.width.%]="progressPercent(title)"></span>
+          </div>
+          <div class="progress-label">
+            <span>{{ formatMetric(title.metric, title.progress) }}</span>
+            <span>{{ formatMetric(title.metric, title.target) }}</span>
+          </div>
+        </div>
+        <span class="title-check" *ngIf="isUnlocked(title)" aria-label="Desbloqueado">✓</span>
+        <span class="title-lock" *ngIf="!isUnlocked(title)" aria-label="Bloqueado">🔒</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="achievement-section history-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">CADA DÍA CUENTA</p>
+        <h3>Historial de logros</h3>
+      </div>
+    </div>
+    <div class="history-list" *ngIf="summary.history.length; else emptyHistory">
+      <article class="history-day" *ngFor="let day of summary.history">
+        <div class="history-date">
+          <span class="history-calendar">📅</span>
+          <strong>{{ formatDate(day.date) }}</strong>
+        </div>
+        <div class="history-badges">
+          <span class="history-badge" *ngFor="let achievement of day.achievements">
+            {{ achievement.icon }} {{ achievement.title }}
+          </span>
+        </div>
+      </article>
+    </div>
+    <ng-template #emptyHistory>
+      <p class="empty-history">Tus logros diarios aparecerán acá cuando completes un objetivo. ✨</p>
+    </ng-template>
+  </section>
+</div>

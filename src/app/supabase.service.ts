@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { from, Observable } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { from, Observable, Subject } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { environment } from '../enviroments/enviroment';
 
 export interface Product {
@@ -21,6 +21,50 @@ export interface Sale {
   items: CartItem[];
   total: number;
   created_at?: string;
+  status?: 'completed' | 'canceled';
+}
+
+export type AchievementMetric = 'sales' | 'revenue' | 'units';
+
+export interface Achievement {
+  id: string;
+  category: 'daily' | 'title';
+  metric: AchievementMetric;
+  target: number;
+  title: string;
+  description: string;
+  icon: string;
+  progress: number;
+  unlockedAt: string | null;
+}
+
+export interface AchievementHistory {
+  date: string;
+  achievements: Array<Pick<Achievement, 'id' | 'title' | 'description' | 'icon' | 'metric' | 'target'> & {
+    metricValue: number;
+    unlockedAt: string;
+  }>;
+}
+
+export interface GamificationSummary {
+  date: string;
+  metrics: {
+    sales: number;
+    revenue: number;
+    units: number;
+  };
+  lifetime: {
+    sales: number;
+    revenue: number;
+    units: number;
+  };
+  dailyGoals: Achievement[];
+  titles: Achievement[];
+  history: AchievementHistory[];
+  newlyUnlocked: Array<Omit<Achievement, 'progress'> & {
+    achievementDate: string | null;
+    metricValue: number;
+  }>;
 }
 
 @Injectable({
@@ -28,6 +72,10 @@ export interface Sale {
 })
 export class SupabaseService {
   private supabase: SupabaseClient;
+  private readonly pendingSaleFingerprintKey = 'pipisystem.pending-sale-fingerprint';
+  private readonly pendingSaleIdempotencyKey = 'pipisystem.pending-sale-idempotency-key';
+  private readonly saleCompletedSubject = new Subject<void>();
+  readonly saleCompleted$ = this.saleCompletedSubject.asObservable();
 
   constructor() {
     this.supabase = createClient(environment.supabaseUrl, environment.supabaseAnonKey);
@@ -41,10 +89,63 @@ export class SupabaseService {
     return from(this.supabase.from('products').select('*')).pipe(map(res => res.data as Product[]));
   }
 
-  createSale(cart: CartItem[]): Observable<any> {
+  createSale(cart: CartItem[]): Observable<number> {
     const total = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
     const cartForRpc = cart.map(item => ({ productId: item.product.id, quantity: item.quantity }));
-    return from(this.supabase.rpc('process_sale', { cart_items: cartForRpc, total })).pipe(map(res => res.data));
+    const fingerprint = JSON.stringify(cart.map(item => ({
+      productId: item.product.id,
+      price: item.product.price,
+      quantity: item.quantity,
+    })));
+    const idempotencyKey = this.getSaleIdempotencyKey(fingerprint);
+    return from(this.supabase.rpc('process_sale', {
+      cart_items: cartForRpc,
+      total,
+      p_idempotency_key: idempotencyKey
+    })).pipe(
+      map(res => {
+        if (res.error) throw res.error;
+        return res.data as number;
+      }),
+      tap(() => {
+        this.clearSaleIdempotencyKey(idempotencyKey);
+        this.saleCompletedSubject.next();
+      })
+    );
+  }
+
+  getGamificationSummary(): Observable<GamificationSummary> {
+    return from(this.supabase.rpc('get_gamification_summary')).pipe(
+      map(res => {
+        if (res.error) throw res.error;
+        return res.data as GamificationSummary;
+      })
+    );
+  }
+
+  private getSaleIdempotencyKey(fingerprint: string): string {
+    const previousFingerprint = sessionStorage.getItem(this.pendingSaleFingerprintKey);
+    const previousKey = sessionStorage.getItem(this.pendingSaleIdempotencyKey);
+    if (previousFingerprint === fingerprint && previousKey) return previousKey;
+
+    const idempotencyKey = this.createIdempotencyKey();
+    sessionStorage.setItem(this.pendingSaleFingerprintKey, fingerprint);
+    sessionStorage.setItem(this.pendingSaleIdempotencyKey, idempotencyKey);
+    return idempotencyKey;
+  }
+
+  private createIdempotencyKey(): string {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+      const random = Math.floor(Math.random() * 16);
+      return (character === 'x' ? random : (random & 0x3) | 0x8).toString(16);
+    });
+  }
+
+  private clearSaleIdempotencyKey(idempotencyKey: string) {
+    if (sessionStorage.getItem(this.pendingSaleIdempotencyKey) !== idempotencyKey) return;
+    sessionStorage.removeItem(this.pendingSaleFingerprintKey);
+    sessionStorage.removeItem(this.pendingSaleIdempotencyKey);
   }
 
   createProduct(product: Omit<Product, 'id'>): Observable<Product> {
@@ -61,7 +162,7 @@ export class SupabaseService {
 
   getSalesHistory(): Observable<Sale[]> {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    return from(this.supabase.from('sales').select('*').gte('created_at', since).order('created_at', { ascending: false })).pipe(
+    return from(this.supabase.from('sales').select('*').eq('status', 'completed').gte('created_at', since).order('created_at', { ascending: false })).pipe(
       map(res => {
         const sales = res.data as any[];
         return sales.map(sale => ({
