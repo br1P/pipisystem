@@ -1,59 +1,115 @@
 <div class="pos-container">
   <header class="pos-header">
-    <h1>Sistema Pristin</h1>
-    <div class="search-container">
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Buscar productos..." 
+    <div class="brand">
+      <span class="brand-copy">
+        <h1 class="brand-name">Pristin</h1>
+        <span class="brand-caption">VENTAS &amp; PRODUCTOS</span>
+      </span>
+    </div>
+
+    <div class="search-container" role="search">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar productos..."
         aria-label="Buscar productos"
         [(ngModel)]="searchTerm"
         (input)="onSearchChange($event)"
       />
-      <span class="search-icon">🔍</span>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.3" />
+        <path d="m15.5 15.5 4 4" />
+      </svg>
     </div>
-    <div class="nav-buttons">
-      <button class="nav-btn sales-history-btn desktop-only" (click)="toggleSalesHistory()">
-        📊 Historial
-      </button>
-      <button class="nav-btn sales-history-btn achievement-btn desktop-only" (click)="toggleAchievements()">
-        🏆 Logros
-      </button>
-      <span class="nav-btn revenue-badge desktop-only">
-        💰 ${{ dailyRevenue }}
-      </span>
-      <button class="nav-btn edit-mode-btn desktop-only" (click)="toggleEditMode()">
-        {{ editMode ? 'Modo Normal' : 'Modo Edición' }}
-      </button>
-      <button class="nav-btn create-btn desktop-only" (click)="toggleCreateForm()">
-        {{ showCreateForm ? 'Cancelar' : 'Crear Producto' }}
-      </button>
+
+    <div class="header-actions">
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <button class="nav-btn sales-history-btn" (click)="toggleSalesHistory()" aria-label="Historial de ventas">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 19.5h14M7 16V10m5 6V5m5 11v-4" />
+          </svg>
+          <span>Historial</span>
+        </button>
+        <button class="nav-btn achievement-btn" (click)="toggleAchievements()" aria-label="Logros">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 1v3m-4 3h8m-6-3h4" />
+          </svg>
+          <span>Logros</span>
+        </button>
+        <div class="nav-btn revenue-badge" role="group" [attr.aria-label]="'Recaudación de hoy: $' + dailyRevenue">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v18m4-14.5c-.7-1-2-1.5-4-1.5-2.2 0-3.5 1-3.5 2.5S10 10 12 10s3.5 1 3.5 2.5S14 15 12 15s-3.4-.5-4-1.5" />
+          </svg>
+          <span class="label">${{ dailyRevenue }}</span>
+        </div>
+        <button class="nav-btn edit-mode-btn" (click)="toggleEditMode()" [attr.aria-label]="editMode ? 'Modo Normal' : 'Modo Edición'">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+            <path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" />
+          </svg>
+          <span>{{ editMode ? 'Modo Normal' : 'Modo Edición' }}</span>
+        </button>
+        <button class="nav-btn create-btn" (click)="toggleCreateForm()" [attr.aria-label]="showCreateForm ? 'Cancelar' : 'Crear Producto'">
+          <svg *ngIf="!showCreateForm" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14m-7-7h14" />
+          </svg>
+          <svg *ngIf="showCreateForm" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+          <span>{{ showCreateForm ? 'Cancelar' : 'Crear Producto' }}</span>
+        </button>
+      </nav>
       <button class="hamburger-btn" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-controls="mobile-menu" [attr.aria-label]="menuOpen ? 'Cerrar menú' : 'Abrir menú'">
         <span class="hamburger-line" [class.active]="menuOpen"></span>
         <span class="hamburger-line" [class.active]="menuOpen"></span>
         <span class="hamburger-line" [class.active]="menuOpen"></span>
       </button>
     </div>
+
     <div class="menu-overlay" [class.active]="menuOpen" (click)="closeMenu()"></div>
 
     <div class="hamburger-menu" id="mobile-menu" [class.open]="menuOpen">
-      <span class="nav-btn revenue-badge menu-item">
-        💰 Recaudado hoy: ${{ dailyRevenue }}
-      </span>
+      <div class="mobile-menu-heading">Accesos rápidos</div>
+      <div class="mobile-revenue">
+        <span class="mobile-revenue-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v18m4-14.5c-.7-1-2-1.5-4-1.5-2.2 0-3.5 1-3.5 2.5S10 10 12 10s3.5 1 3.5 2.5S14 15 12 15s-3.4-.5-4-1.5" />
+          </svg>
+        </span>
+        <span class="mobile-revenue-copy">
+          <span>Recaudación de hoy</span>
+          <strong>${{ dailyRevenue }}</strong>
+        </span>
+      </div>
 
-      <button class="nav-btn sales-history-btn menu-item" (click)="toggleSalesHistory(); closeMenu()">
-        📊 Historial
+      <button class="nav-btn sales-history-btn menu-item" (click)="toggleSalesHistory(); closeMenu()" aria-label="Historial de ventas">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 19.5h14M7 16V10m5 6V5m5 11v-4" />
+        </svg>
+        <span>Historial</span>
       </button>
 
-      <button class="nav-btn sales-history-btn menu-item" (click)="toggleAchievements(); closeMenu()">
-        🏆 Logros
+      <button class="nav-btn achievement-btn menu-item" (click)="toggleAchievements(); closeMenu()" aria-label="Logros">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 1v3m-4 3h8m-6-3h4" />
+        </svg>
+        <span>Logros</span>
       </button>
 
       <button class="nav-btn edit-mode-btn menu-item" (click)="toggleEditMode(); closeMenu()">
-        {{ editMode ? 'Modo Normal' : 'Modo Edición' }}
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
+        </svg>
+        <span>{{ editMode ? 'Modo Normal' : 'Modo Edición' }}</span>
       </button>
       <button class="nav-btn create-btn menu-item" (click)="toggleCreateForm(); closeMenu()">
-        {{ showCreateForm ? 'Cancelar' : 'Crear Producto' }}
+        <svg *ngIf="!showCreateForm" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14m-7-7h14" />
+        </svg>
+        <svg *ngIf="showCreateForm" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+        <span>{{ showCreateForm ? 'Cancelar' : 'Crear Producto' }}</span>
       </button>
     </div>
   </header>
