@@ -81,30 +81,39 @@ AS $$
   FROM jsonb_array_elements(p_items) AS item;
 $$;
 
+CREATE OR REPLACE FUNCTION sale_sticker_unit_count(p_items JSONB)
+RETURNS NUMERIC
+LANGUAGE SQL
+STABLE
+AS $$
+  SELECT COALESCE(SUM((item->>'quantity')::NUMERIC), 0)
+  FROM jsonb_array_elements(p_items) AS item
+  JOIN products AS product ON product.id = item->>'productId'
+  WHERE product.name ILIKE '%sticker%';
+$$;
+
 INSERT INTO achievement_definitions
   (id, category, metric, target, title, description, icon, display_order)
 VALUES
-  ('daily-sales-10', 'daily', 'sales', 10, '10 ventas', 'Realizá 10 ventas en el día.', '🛍️', 10),
   ('daily-sales-25', 'daily', 'sales', 25, '25 ventas', 'Realizá 25 ventas en el día.', '🎯', 20),
   ('daily-sales-50', 'daily', 'sales', 50, '50 ventas', 'Realizá 50 ventas en el día.', '🔥', 30),
   ('daily-sales-100', 'daily', 'sales', 100, '100 ventas', 'Realizá 100 ventas en el día.', '🏆', 40),
   ('daily-revenue-50000', 'daily', 'revenue', 50000, '$50.000 facturados', 'Facturá $50.000 en el día.', '💰', 50),
   ('daily-revenue-100000', 'daily', 'revenue', 100000, '$100.000 facturados', 'Facturá $100.000 en el día.', '💎', 60),
   ('daily-revenue-500000', 'daily', 'revenue', 500000, '$500.000 facturados', 'Facturá $500.000 en el día.', '🚀', 70),
-  ('daily-units-20', 'daily', 'units', 20, '20 productos', 'Vendé 20 unidades en el día.', '📦', 80),
-  ('daily-units-50', 'daily', 'units', 50, '50 productos', 'Vendé 50 unidades en el día.', '✨', 90),
-  ('daily-units-100', 'daily', 'units', 100, '100 productos', 'Vendé 100 unidades en el día.', '🌟', 100),
+  ('daily-units-50', 'daily', 'units', 50, '50 stickers', 'Vendé 50 unidades en el día.', '✨', 90),
+  ('daily-units-100', 'daily', 'units', 100, '100 stickers', 'Vendé 100 unidades en el día.', '🌟', 100),
   ('title-sales-1', 'title', 'sales', 1, 'Principiante', 'Registrá tu primera venta.', '🌱', 10),
-  ('title-sales-100', 'title', 'sales', 100, 'Vendedor en crecimiento', 'Alcanzá 100 ventas acumuladas.', '🌿', 20),
-  ('title-sales-500', 'title', 'sales', 500, 'Vendedor experto', 'Alcanzá 500 ventas acumuladas.', '🥇', 30),
-  ('title-sales-1000', 'title', 'sales', 1000, 'Máquina de ventas', 'Alcanzá 1.000 ventas acumuladas.', '⚡', 40),
-  ('title-sales-5000', 'title', 'sales', 5000, 'Leyenda comercial', 'Alcanzá 5.000 ventas acumuladas.', '👑', 50),
-  ('title-revenue-500000', 'title', 'revenue', 500000, 'Negocio próspero', 'Facturá $500.000 en total.', '💵', 60),
+  ('title-sales-100', 'title', 'sales', 100, 'Feriante en crecimiento', 'Alcanzá 100 ventas acumuladas.', '🌿', 20),
+  ('title-sales-500', 'title', 'sales', 500, 'A medio camino', 'Alcanzá 500 ventas acumuladas.', '🥇', 30),
+  ('title-sales-1000', 'title', 'sales', 1000, 'Mil ventas', 'Alcanzá 1.000 ventas acumuladas.', '⚡', 40),
+  ('title-sales-5000', 'title', 'sales', 5000, 'Muchas muchas ventas', 'Alcanzá 5.000 ventas acumuladas.', '👑', 50),
+  ('title-revenue-500000', 'title', 'revenue', 500000, 'Dinerito dinerito', 'Facturá $500.000 en total.', '💵', 60),
   ('title-revenue-5000000', 'title', 'revenue', 5000000, 'Referente comercial', 'Facturá $5.000.000 en total.', '💠', 70),
   ('title-revenue-50000000', 'title', 'revenue', 50000000, 'Titán del comercio', 'Facturá $50.000.000 en total.', '🏅', 80),
-  ('title-units-100', 'title', 'units', 100, 'Impulsor de productos', 'Vendé 100 unidades acumuladas.', '📦', 90),
-  ('title-units-1000', 'title', 'units', 1000, 'Gran distribuidor', 'Vendé 1.000 unidades acumuladas.', '🚚', 100),
-  ('title-units-10000', 'title', 'units', 10000, 'Mayorista legendario', 'Vendé 10.000 unidades acumuladas.', '🏆', 110)
+  ('title-units-100', 'title', 'units', 100, 'Fiesta de stickers', 'Vendé 100 unidades acumuladas.', '📦', 90),
+  ('title-units-1000', 'title', 'units', 1000, 'Muchos stickers(muchisimos)', 'Vendé 1.000 unidades acumuladas.', '🚚', 100),
+  ('title-units-10000', 'title', 'units', 10000, 'La reina de los stickers', 'Vendé 10.000 unidades acumuladas.', '🏆', 110)
 ON CONFLICT (id) DO UPDATE SET
   category = EXCLUDED.category,
   metric = EXCLUDED.metric,
@@ -114,6 +123,10 @@ ON CONFLICT (id) DO UPDATE SET
   icon = EXCLUDED.icon,
   display_order = EXCLUDED.display_order,
   active = TRUE;
+
+UPDATE achievement_definitions
+SET active = FALSE
+WHERE id IN ('daily-sales-10', 'daily-units-20');
 
 CREATE OR REPLACE FUNCTION update_daily_achievement_awards(p_day DATE)
 RETURNS VOID
@@ -125,6 +138,7 @@ DECLARE
   v_sales NUMERIC;
   v_revenue NUMERIC;
   v_units NUMERIC;
+  v_sticker_units NUMERIC;
   v_goal RECORD;
   v_value NUMERIC;
 BEGIN
@@ -135,23 +149,29 @@ BEGIN
     AND created_at >= (p_day::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires')
     AND created_at < ((p_day + 1)::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires');
 
-  SELECT COALESCE(SUM((item->>'quantity')::NUMERIC), 0)
-    INTO v_units
+  SELECT COALESCE(SUM((item->>'quantity')::NUMERIC), 0),
+         COALESCE(SUM((item->>'quantity')::NUMERIC)
+           FILTER (WHERE product.name ILIKE '%sticker%'), 0)
+    INTO v_units, v_sticker_units
   FROM sales AS sale
   CROSS JOIN LATERAL jsonb_array_elements(sale.items) AS item
+  LEFT JOIN products AS product ON product.id = item->>'productId'
   WHERE sale.status = 'completed'
     AND sale.created_at >= (p_day::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires')
     AND sale.created_at < ((p_day + 1)::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires');
 
   FOR v_goal IN
-    SELECT id, metric, target
+    SELECT id, metric, target, title
     FROM achievement_definitions
     WHERE category = 'daily' AND active
   LOOP
     v_value := CASE v_goal.metric
       WHEN 'sales' THEN v_sales
       WHEN 'revenue' THEN v_revenue
-      ELSE v_units
+      WHEN 'units' THEN CASE
+        WHEN v_goal.title ILIKE '%sticker%' THEN v_sticker_units
+        ELSE v_units
+      END
     END;
 
     IF v_value >= v_goal.target THEN
@@ -176,6 +196,7 @@ DECLARE
   v_sales NUMERIC;
   v_revenue NUMERIC;
   v_units NUMERIC;
+  v_sticker_units NUMERIC;
   v_goal RECORD;
   v_value NUMERIC;
 BEGIN
@@ -184,15 +205,23 @@ BEGIN
   FROM sales_gamification_totals
   WHERE id = TRUE;
 
+  SELECT COALESCE(SUM(sale_sticker_unit_count(items)), 0)
+    INTO v_sticker_units
+  FROM sales
+  WHERE status = 'completed';
+
   FOR v_goal IN
-    SELECT id, metric, target
+    SELECT id, metric, target, title
     FROM achievement_definitions
     WHERE category = 'title' AND active
   LOOP
     v_value := CASE v_goal.metric
       WHEN 'sales' THEN v_sales
       WHEN 'revenue' THEN v_revenue
-      ELSE v_units
+      WHEN 'units' THEN CASE
+        WHEN v_goal.title ILIKE '%sticker%' THEN v_sticker_units
+        ELSE v_units
+      END
     END;
 
     IF v_value >= v_goal.target THEN
@@ -347,9 +376,11 @@ DECLARE
   v_daily_sales NUMERIC;
   v_daily_revenue NUMERIC;
   v_daily_units NUMERIC;
+  v_daily_sticker_units NUMERIC;
   v_lifetime_sales NUMERIC;
   v_lifetime_revenue NUMERIC;
   v_lifetime_units NUMERIC;
+  v_lifetime_sticker_units NUMERIC;
   v_newly_unlocked JSONB;
   v_daily_goals JSONB;
   v_titles JSONB;
@@ -390,10 +421,13 @@ BEGIN
     AND created_at >= (v_today::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires')
     AND created_at < ((v_today + 1)::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires');
 
-  SELECT COALESCE(SUM((item->>'quantity')::NUMERIC), 0)
-    INTO v_daily_units
+  SELECT COALESCE(SUM((item->>'quantity')::NUMERIC), 0),
+         COALESCE(SUM((item->>'quantity')::NUMERIC)
+           FILTER (WHERE product.name ILIKE '%sticker%'), 0)
+    INTO v_daily_units, v_daily_sticker_units
   FROM sales AS sale
   CROSS JOIN LATERAL jsonb_array_elements(sale.items) AS item
+  LEFT JOIN products AS product ON product.id = item->>'productId'
   WHERE sale.status = 'completed'
     AND sale.created_at >= (v_today::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires')
     AND sale.created_at < ((v_today + 1)::TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires');
@@ -402,6 +436,11 @@ BEGIN
     INTO v_lifetime_sales, v_lifetime_revenue, v_lifetime_units
   FROM sales_gamification_totals
   WHERE id = TRUE;
+
+  SELECT COALESCE(SUM(sale_sticker_unit_count(items)), 0)
+    INTO v_lifetime_sticker_units
+  FROM sales
+  WHERE status = 'completed';
 
   SELECT COALESCE(
     jsonb_agg(jsonb_build_object(
@@ -415,7 +454,10 @@ BEGIN
       'progress', CASE definition.metric
         WHEN 'sales' THEN v_daily_sales
         WHEN 'revenue' THEN v_daily_revenue
-        ELSE v_daily_units
+        WHEN 'units' THEN CASE
+          WHEN definition.title ILIKE '%sticker%' THEN v_daily_sticker_units
+          ELSE v_daily_units
+        END
       END,
       'unlockedAt', award.unlocked_at
     ) ORDER BY definition.display_order),
@@ -440,7 +482,10 @@ BEGIN
       'progress', CASE definition.metric
         WHEN 'sales' THEN v_lifetime_sales
         WHEN 'revenue' THEN v_lifetime_revenue
-        ELSE v_lifetime_units
+        WHEN 'units' THEN CASE
+          WHEN definition.title ILIKE '%sticker%' THEN v_lifetime_sticker_units
+          ELSE v_lifetime_units
+        END
       END,
       'unlockedAt', award.unlocked_at
     ) ORDER BY definition.display_order),
@@ -526,6 +571,20 @@ BEGIN
     PERFORM update_daily_achievement_awards(sale_day);
   END LOOP;
 
+  WITH sticker_units AS (
+    SELECT COALESCE(SUM(sale_sticker_unit_count(items)), 0) AS total
+    FROM sales
+    WHERE status = 'completed'
+  )
+  DELETE FROM achievement_awards AS award
+  USING achievement_definitions AS definition, sticker_units
+  WHERE award.achievement_id = definition.id
+    AND award.achievement_date IS NULL
+    AND definition.category = 'title'
+    AND definition.metric = 'units'
+    AND definition.title ILIKE '%sticker%'
+    AND sticker_units.total < definition.target;
+
   PERFORM update_lifetime_achievement_awards();
 
   -- Existing awards are historical and must not trigger a burst of old notifications.
@@ -534,6 +593,7 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION sale_unit_count(JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION sale_sticker_unit_count(JSONB) FROM PUBLIC;
 REVOKE ALL ON FUNCTION update_daily_achievement_awards(DATE) FROM PUBLIC;
 REVOKE ALL ON FUNCTION update_lifetime_achievement_awards() FROM PUBLIC;
 REVOKE ALL ON FUNCTION record_sales_achievements() FROM PUBLIC;
