@@ -95,25 +95,25 @@ $$;
 INSERT INTO achievement_definitions
   (id, category, metric, target, title, description, icon, display_order)
 VALUES
-  ('daily-sales-25', 'daily', 'sales', 25, '25 ventas', 'Realizá 25 ventas en el día.', '🎯', 20),
+  ('daily-sales-25', 'daily', 'sales', 25, '25 ventas', 'Realizá 25 ventas en el día.', '🦋', 20),
   ('daily-sales-50', 'daily', 'sales', 50, '50 ventas', 'Realizá 50 ventas en el día.', '🔥', 30),
-  ('daily-sales-100', 'daily', 'sales', 100, '100 ventas', 'Realizá 100 ventas en el día.', '🏆', 40),
-  ('daily-revenue-50000', 'daily', 'revenue', 50000, '$50.000 facturados', 'Facturá $50.000 en el día.', '💰', 50),
-  ('daily-revenue-100000', 'daily', 'revenue', 100000, '$100.000 facturados', 'Facturá $100.000 en el día.', '💎', 60),
-  ('daily-revenue-500000', 'daily', 'revenue', 500000, '$500.000 facturados', 'Facturá $500.000 en el día.', '🚀', 70),
+  ('daily-sales-100', 'daily', 'sales', 100, '100 ventas', 'Realizá 100 ventas en el día.', '🌸', 40),
+  ('daily-revenue-50000', 'daily', 'revenue', 50000, '$50.000 facturados', 'Facturá $50.000 en el día.', '🌼', 50),
+  ('daily-revenue-100000', 'daily', 'revenue', 100000, '$100.000 facturados', 'Facturá $100.000 en el día.', '💐', 60),
+  ('daily-revenue-500000', 'daily', 'revenue', 500000, '$500.000 facturados', 'Facturá $500.000 en el día.', '🍄', 70),
   ('daily-units-50', 'daily', 'units', 50, '50 stickers', 'Vendé 50 unidades en el día.', '✨', 90),
   ('daily-units-100', 'daily', 'units', 100, '100 stickers', 'Vendé 100 unidades en el día.', '🌟', 100),
   ('title-sales-1', 'title', 'sales', 1, 'Principiante', 'Registrá tu primera venta.', '🌱', 10),
   ('title-sales-100', 'title', 'sales', 100, 'Feriante en crecimiento', 'Alcanzá 100 ventas acumuladas.', '🌿', 20),
-  ('title-sales-500', 'title', 'sales', 500, 'A medio camino', 'Alcanzá 500 ventas acumuladas.', '🥇', 30),
-  ('title-sales-1000', 'title', 'sales', 1000, 'Mil ventas', 'Alcanzá 1.000 ventas acumuladas.', '⚡', 40),
+  ('title-sales-500', 'title', 'sales', 500, 'A medio camino', 'Alcanzá 500 ventas acumuladas.', '🌷', 30),
+  ('title-sales-1000', 'title', 'sales', 1000, 'Mil ventas', 'Alcanzá 1.000 ventas acumuladas.', '🌺', 40),
   ('title-sales-5000', 'title', 'sales', 5000, 'Muchas muchas ventas', 'Alcanzá 5.000 ventas acumuladas.', '👑', 50),
-  ('title-revenue-500000', 'title', 'revenue', 500000, 'Dinerito dinerito', 'Facturá $500.000 en total.', '💵', 60),
-  ('title-revenue-5000000', 'title', 'revenue', 5000000, 'Referente comercial', 'Facturá $5.000.000 en total.', '💠', 70),
-  ('title-revenue-50000000', 'title', 'revenue', 50000000, 'Titán del comercio', 'Facturá $50.000.000 en total.', '🏅', 80),
-  ('title-units-100', 'title', 'units', 100, 'Fiesta de stickers', 'Vendé 100 unidades acumuladas.', '📦', 90),
-  ('title-units-1000', 'title', 'units', 1000, 'Muchos stickers(muchisimos)', 'Vendé 1.000 unidades acumuladas.', '🚚', 100),
-  ('title-units-10000', 'title', 'units', 10000, 'La reina de los stickers', 'Vendé 10.000 unidades acumuladas.', '🏆', 110)
+  ('title-revenue-500000', 'title', 'revenue', 500000, 'Dinerito dinerito', 'Facturá $500.000 en total.', '🌻', 60),
+  ('title-revenue-5000000', 'title', 'revenue', 5000000, 'Millonaria y emprendedora', 'Facturá $5.000.000 en total.', '🌈', 70),
+  ('title-revenue-50000000', 'title', 'revenue', 50000000, 'Una torta de plata', 'Facturá $50.000.000 en total.', '🍰', 80),
+  ('title-units-100', 'title', 'units', 100, 'Fiesta de stickers', 'Vendé 100 unidades acumuladas.', '🎀', 90),
+  ('title-units-1000', 'title', 'units', 1000, 'Muchos stickers(muchisimos)', 'Vendé 1.000 unidades acumuladas.', '🧸', 100),
+  ('title-units-10000', 'title', 'units', 10000, 'El hada de los stickers', 'Vendé 10.000 unidades acumuladas.', '🧚‍♀️', 110)
 ON CONFLICT (id) DO UPDATE SET
   category = EXCLUDED.category,
   metric = EXCLUDED.metric,
